@@ -1,0 +1,19 @@
+{{ define "main" }}
+{{- $unit := cond (eq .Data.Plural "tags") "个标签" "个系列" -}}
+<header class="page-header">
+	<p class="eyebrow">{{ if eq .Data.Plural "tags" }}Index{{ else }}Series{{ end }}</p>
+	<h1>{{ .Title }}</h1>
+	<p class="page-desc">{{ len .Pages }} {{ $unit }}</p>
+</header>
+
+<ul class="term-list">
+	{{- range .Data.Terms.Alphabetical }}
+	<li>
+		<a class="term" href="{{ .Page.RelPermalink }}">
+			<span class="term-name">#{{ .Page.Title }}</span>
+			<span class="term-count">{{ .Count }}</span>
+		</a>
+	</li>
+	{{- end }}
+</ul>
+{{ end }}

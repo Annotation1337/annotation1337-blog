@@ -1,0 +1,19 @@
+{{- /* Ctrl+K 命令面板：HTML 是静态的，搜索逻辑在 assets/js/search.js */ -}}
+<dialog class="palette" id="command-palette" data-index="{{ "index.json" | relURL }}" aria-label="搜索文章">
+	<div class="palette-box">
+		<div class="palette-search">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+				<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.6"/>
+				<path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+			</svg>
+			<input id="palette-input" type="search" placeholder="搜索文章标题、标签或正文…" autocomplete="off" spellcheck="false" aria-label="搜索文章">
+			<kbd>Esc</kbd>
+		</div>
+		<ul class="palette-results" id="palette-results" role="listbox" aria-label="搜索结果"></ul>
+		<p class="palette-foot">
+			<span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+			<span><kbd>↵</kbd> 打开</span>
+			<span class="palette-count" id="palette-count"></span>
+		</p>
+	</div>
+</dialog>

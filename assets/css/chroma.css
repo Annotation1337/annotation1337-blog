@@ -1,0 +1,112 @@
+/* Chroma 语法高亮 —— 取自 OpenCode 暗色主题的 syntax token
+ * string #00ceb9 · primitive/function #ffba92 · property/keyword #ff9ae2
+ * type #ecf58c · constant/number #93e9f6
+ * 代码块底色和边框在 main.css 的 .post-content pre 中定义。 */
+
+.chroma {
+	color: rgba(255, 255, 255, 0.84);
+}
+
+.chroma .c,
+.chroma .ch,
+.chroma .cm,
+.chroma .c1,
+.chroma .cs,
+.chroma .cp,
+.chroma .cpf {
+	color: rgba(255, 255, 255, 0.34);
+	font-style: italic;
+}
+
+.chroma .k,
+.chroma .kc,
+.chroma .kd,
+.chroma .kn,
+.chroma .kp,
+.chroma .kr,
+.chroma .kt {
+	color: #ff9ae2;
+}
+
+.chroma .s,
+.chroma .sa,
+.chroma .sb,
+.chroma .sc,
+.chroma .dl,
+.chroma .sd,
+.chroma .s2,
+.chroma .se,
+.chroma .sh,
+.chroma .si,
+.chroma .sx,
+.chroma .sr,
+.chroma .s1,
+.chroma .ss {
+	color: #00ceb9;
+}
+
+.chroma .m,
+.chroma .mb,
+.chroma .mf,
+.chroma .mh,
+.chroma .mi,
+.chroma .il,
+.chroma .mo {
+	color: #93e9f6;
+}
+
+.chroma .nf,
+.chroma .fm {
+	color: #ffba92;
+}
+
+.chroma .nc,
+.chroma .nn,
+.chroma .ne,
+.chroma .nl,
+.chroma .nt {
+	color: #ecf58c;
+}
+
+.chroma .na,
+.chroma .nb,
+.chroma .bp,
+.chroma .nv,
+.chroma .vc,
+.chroma .vg,
+.chroma .vi,
+.chroma .vm {
+	color: rgba(255, 255, 255, 0.9);
+}
+
+.chroma .o,
+.chroma .ow,
+.chroma .p,
+.chroma .pi {
+	color: rgba(255, 255, 255, 0.5);
+}
+
+.chroma .gd {
+	color: #faa494;
+}
+
+.chroma .gi {
+	color: #9bcd97;
+}
+
+.chroma .ge {
+	font-style: italic;
+}
+
+.chroma .gs {
+	font-weight: 700;
+}
+
+.chroma .gh,
+.chroma .gu {
+	color: #ffba92;
+}
+
+.chroma .err {
+	color: #f54f36;
+}

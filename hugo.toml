@@ -1,0 +1,77 @@
+# ─────────────────────────────────────────────────────────────
+#  Hugo 站点配置（Hugo ≥ 0.146）
+#  站点地址在构建时用 --baseURL 覆盖（Dockerfile 里来自 .env 的 SITE_URL）
+# ─────────────────────────────────────────────────────────────
+
+baseURL = "http://localhost:8080/"
+title = "Annotation1337's Blog"
+languageCode = "zh-cn"
+defaultContentLanguage = "zh-cn"
+hasCJKLanguage = true
+enableRobotsTXT = true
+enableGitInfo = false
+
+# 首页与列表页的分页大小
+[pagination]
+  pagerSize = 8
+
+# 标签用于归档；系列用于连载导航（文章 front matter 写 series: ["系列名"]）
+[taxonomies]
+  tag = "tags"
+  series = "series"
+
+[permalinks]
+  posts = "/posts/:slug/"
+
+[params]
+  description = "记录 · 思考 · 分享"
+  author = "Annotation1337"
+  # 页脚里的起始年份
+  since = 2026
+
+[menus]
+  [[menus.main]]
+    name = "首页"
+    pageRef = "/"
+    weight = 10
+  [[menus.main]]
+    name = "文章"
+    pageRef = "/posts"
+    weight = 20
+  [[menus.main]]
+    name = "归档"
+    pageRef = "/archives"
+    weight = 30
+  [[menus.main]]
+    name = "标签"
+    pageRef = "/tags"
+    weight = 40
+  [[menus.main]]
+    name = "关于"
+    pageRef = "/about"
+    weight = 50
+
+[markup]
+  [markup.goldmark.renderer]
+    # 允许在 Markdown 里写少量原生 HTML（内容由自己维护）
+    unsafe = true
+  [markup.highlight]
+    # 用 class 输出，颜色在 assets/css/chroma.css 里定义
+    noClasses = false
+    lineNos = false
+    codeFences = true
+    guessSyntax = true
+  [markup.tableOfContents]
+    # 文章右侧目录只列二级和三级标题
+    startLevel = 2
+    endLevel = 3
+    ordered = false
+
+[outputs]
+  # JSON 输出用于 Ctrl+K 搜索索引（/index.json）
+  home = ["HTML", "RSS", "JSON"]
+  section = ["HTML", "RSS"]
+
+[sitemap]
+  changefreq = "weekly"
+  priority = 0.5

@@ -1,0 +1,20 @@
+{{ define "main" }}
+{{- $isSeries := eq .Data.Plural "series" -}}
+<header class="page-header">
+	<p class="eyebrow">{{ if $isSeries }}Series{{ else }}Tag{{ end }}</p>
+	<h1>{{ .Title }}</h1>
+	<p class="page-desc">共 {{ len .Pages }} 篇文章</p>
+</header>
+
+<section class="post-list">
+	{{- range .Pages }}
+	{{ partial "post-card.html" . }}
+	{{- end }}
+</section>
+
+<p class="back-link">
+	<a href="{{ if $isSeries }}{{ "/series/" | relURL }}{{ else }}{{ "/tags/" | relURL }}{{ end }}">
+		← {{ if $isSeries }}所有系列{{ else }}所有标签{{ end }}
+	</a>
+</p>
+{{ end }}

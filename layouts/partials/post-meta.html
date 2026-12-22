@@ -1,0 +1,13 @@
+<div class="post-meta">
+	{{- if not .Date.IsZero }}
+	<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+	{{- end }}
+	{{- if gt .ReadingTime 0 }}
+	<span class="meta-sep" aria-hidden="true">/</span>
+	<span>{{ .ReadingTime }} min read</span>
+	{{- end }}
+	{{- if and (not .Lastmod.IsZero) (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
+	<span class="meta-sep" aria-hidden="true">/</span>
+	<span>updated {{ .Lastmod.Format "2006.01.02" }}</span>
+	{{- end }}
+</div>

@@ -1,0 +1,25 @@
+{{ define "main" }}
+<header class="page-header">
+	<p class="eyebrow">Archive</p>
+	<h1>{{ .Title }}</h1>
+	{{- with .Content }}
+	<div class="page-intro">{{ . }}</div>
+	{{- end }}
+</header>
+
+{{- $pag := .Paginate .Pages }}
+
+<section class="post-list">
+	<div class="list-head">
+		<h2 class="list-title">Posts</h2>
+		<span class="list-count">{{ len .Pages }} posts</span>
+	</div>
+	{{- range $pag.Pages }}
+	{{ partial "post-card.html" . }}
+	{{- else }}
+	<p class="empty">这个栏目还没有文章。</p>
+	{{- end }}
+</section>
+
+{{ partial "pagination.html" . }}
+{{ end }}

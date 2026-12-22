@@ -1,0 +1,63 @@
+{{ define "main" }}
+{{- $plain := .Params.hideMeta -}}
+{{- $toc := .TableOfContents -}}
+{{- $hasToc := and (not $plain) (strings.Contains $toc "<li>") -}}
+<article class="post{{ if $plain }} post--plain{{ end }}">
+	<header class="post-header">
+		<p class="eyebrow">{{ if $plain }}Page{{ else }}Post{{ end }}</p>
+		<h1 class="post-title">{{ .Title }}</h1>
+		{{- if not $plain }}
+		{{ partial "post-meta.html" . }}
+		{{- end }}
+	</header>
+
+	{{- if not $plain }}
+	{{ partial "series-nav.html" . }}
+	{{- end }}
+
+	{{- if $hasToc }}
+	<div class="post-layout">
+		<div class="post-content">
+			{{ .Content }}
+		</div>
+		<aside class="post-toc" aria-label="目录">
+			<p class="toc-title">On this page</p>
+			{{ $toc }}
+		</aside>
+	</div>
+	{{- else }}
+	<div class="post-content">
+		{{ .Content }}
+	</div>
+	{{- end }}
+
+	{{- if not $plain }}
+	<footer class="post-footer">
+		{{- with .Params.tags }}
+		<div class="post-tags">
+			{{- range . }}
+			{{ partial "tag-link.html" . }}
+			{{- end }}
+		</div>
+		{{- end }}
+
+		{{- if or .PrevInSection .NextInSection }}
+		<nav class="post-nav" aria-label="上一篇 / 下一篇">
+			{{- with .PrevInSection }}
+			<a class="post-nav-item" href="{{ .RelPermalink }}">
+				<span class="post-nav-label">← 上一篇</span>
+				<span class="post-nav-title">{{ .Title }}</span>
+			</a>
+			{{- end }}
+			{{- with .NextInSection }}
+			<a class="post-nav-item post-nav-item--next" href="{{ .RelPermalink }}">
+				<span class="post-nav-label">下一篇 →</span>
+				<span class="post-nav-title">{{ .Title }}</span>
+			</a>
+			{{- end }}
+		</nav>
+		{{- end }}
+	</footer>
+	{{- end }}
+</article>
+{{ end }}

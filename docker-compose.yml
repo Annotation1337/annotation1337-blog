@@ -1,0 +1,43 @@
+name: hugo-blog
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # 构建时写入绝对链接（RSS / sitemap / canonical），换域名后需要重新构建
+        SITE_URL: "${SITE_URL:-http://localhost:8080}"
+    restart: unless-stopped
+    ports:
+      # 先 IP + 端口访问；有了域名后见 README 的「换域名 + HTTPS」
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      # Caddy 的监听地址，默认 :80（容器内）；改成域名后自动启用 HTTPS
+      SITE_ADDRESS: "${SITE_ADDRESS:-:80}"
+      TZ: "${TZ:-Asia/Shanghai}"
+    volumes:
+      # 证书与 ACME 账户数据，重建容器不会丢失
+      - caddy_data:/data
+      - caddy_config:/config
+      # Caddyfile 只读挂载：改完 docker compose restart web 即可生效
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "wget -q --spider http://127.0.0.1:80/ || wget -q --spider --no-check-certificate https://127.0.0.1/ || exit 1"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+
+volumes:
+  caddy_data:
+  caddy_config:

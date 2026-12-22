@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.LanguageCode | default "zh-CN" }}">
+<head>
+{{ partial "head.html" . }}
+</head>
+{{- $isArticle := and .IsPage (not .Params.hideMeta) -}}
+<body class="{{ if .IsPage }}is-page{{ end }}{{ if $isArticle }} is-article{{ end }}">
+	<a class="skip-link" href="#main">跳到正文</a>
+
+	<canvas id="oc-ambience" aria-hidden="true"></canvas>
+
+	{{- if $isArticle }}
+	<div class="reading-progress" aria-hidden="true"><span></span></div>
+	{{- end }}
+
+	{{ partial "header.html" . }}
+
+	<main id="main" class="site-main">
+		<div class="wrap">
+			{{ block "main" . }}{{ end }}
+		</div>
+	</main>
+
+	{{ partial "footer.html" . }}
+	{{ partial "command-palette.html" . }}
+
+	{{- $ambience := resources.Get "js/ambience.js" -}}
+	{{- $ui := resources.Get "js/ui.js" -}}
+	{{- $search := resources.Get "js/search.js" -}}
+	{{- $js := slice $ambience $ui $search | resources.Concat "js/site.js" | minify | fingerprint -}}
+	<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>

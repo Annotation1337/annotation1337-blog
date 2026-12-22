@@ -1,0 +1,54 @@
+{{- $title := "" -}}
+{{- if .IsHome -}}
+	{{- $title = printf "%s — %s" site.Title site.Params.description -}}
+{{- else if eq .Kind "404" -}}
+	{{- $title = printf "页面未找到 · %s" site.Title -}}
+{{- else -}}
+	{{- $title = printf "%s · %s" .Title site.Title -}}
+{{- end -}}
+
+{{- $desc := "" -}}
+{{- with .Description -}}
+	{{- $desc = . -}}
+{{- else -}}
+	{{- with .Summary -}}
+		{{- $desc = . | plainify | truncate 140 -}}
+	{{- else -}}
+		{{- $desc = site.Params.description -}}
+	{{- end -}}
+{{- end -}}
+
+{{- $css := slice (resources.Get "css/fonts.css") (resources.Get "css/main.css") (resources.Get "css/chroma.css") | resources.Concat "css/site.css" | minify | fingerprint -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<meta name="author" content="{{ site.Params.author }}">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101010">
+<link rel="canonical" href="{{ .Permalink }}">
+
+{{- with .OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+{{- end }}
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="preload" href="{{ "fonts/Inter-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/OpenMono-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+
+{{- /* Open Graph / Twitter：不引用任何外部资源 */}}
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:locale" content="zh_CN">
+{{- if and .IsPage (not .Date.IsZero) }}
+<meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
+{{- with .Lastmod }}
+<meta property="article:modified_time" content="{{ .Format "2006-01-02T15:04:05Z07:00" }}">
+{{- end }}
+{{- end }}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{{ $title }}">
+<meta name="twitter:description" content="{{ $desc }}">

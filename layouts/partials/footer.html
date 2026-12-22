@@ -1,0 +1,14 @@
+{{- $since := printf "%v" (site.Params.since | default now.Year) -}}
+{{- $year := now.Format "2006" -}}
+{{- $updated := site.Lastmod -}}
+<footer class="site-footer">
+	<div class="wrap footer-inner">
+		<p class="footer-copy">© {{ if ne $since $year }}{{ $since }}–{{ end }}{{ $year }} <span class="author-name">{{ site.Params.author }}</span></p>
+		{{- if not $updated.IsZero }}
+		<p class="footer-meta">
+			<span class="status-dot" aria-hidden="true"></span>
+			<span>updated {{ $updated.Format "2006.01.02" }}</span>
+		</p>
+		{{- end }}
+	</div>
+</footer>

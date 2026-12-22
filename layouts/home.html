@@ -1,0 +1,34 @@
+{{ define "main" }}
+<section class="home-intro">
+	<div class="home-head">
+		<h1>{{ site.Title }}</h1>
+		<a class="rss-button" href="{{ "index.xml" | relURL }}" aria-label="订阅 RSS">
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+				<circle cx="6" cy="18" r="1.7" fill="currentColor"/>
+				<path d="M5 11a8 8 0 0 1 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+				<path d="M5 5a14 14 0 0 1 14 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+			</svg>
+			<span>RSS</span>
+		</a>
+	</div>
+	<p class="tagline">{{ site.Params.description }}</p>
+	<p class="home-lede">这里是一个安静的角落，用来记录读过的书、写过的代码，以及一些还没想清楚的问题。</p>
+</section>
+
+{{- $posts := where site.RegularPages "Section" "posts" }}
+{{- $pag := .Paginate $posts }}
+
+<section class="post-list" aria-label="最新文章">
+	<div class="list-head">
+		<h2 class="list-title">Latest</h2>
+		<span class="list-count">{{ len $posts }} posts</span>
+	</div>
+	{{- range $pag.Pages }}
+	{{ partial "post-card.html" . }}
+	{{- else }}
+	<p class="empty">还没有文章。</p>
+	{{- end }}
+</section>
+
+{{ partial "pagination.html" . }}
+{{ end }}

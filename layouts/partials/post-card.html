@@ -1,0 +1,40 @@
+<article class="post-card">
+	<div class="post-card-row">
+		<div class="post-card-meta">
+			{{- if not .Date.IsZero }}
+			<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+			{{- else }}
+			<span>—</span>
+			{{- end }}
+			{{- if gt .ReadingTime 0 }}
+			<span>{{ .ReadingTime }} min</span>
+			{{- end }}
+		</div>
+
+		<div class="post-card-body">
+			<h2 class="post-card-title">
+				<a href="{{ .RelPermalink }}">{{ .Title }}</a>
+			</h2>
+
+			{{- $summary := "" }}
+			{{- with .Params.summary }}
+				{{- $summary = . }}
+			{{- else }}
+				{{- $summary = .Summary | plainify | truncate 150 }}
+			{{- end }}
+			{{- with $summary }}
+			<p class="post-card-summary">{{ . }}</p>
+			{{- end }}
+
+			{{- with .Params.tags }}
+			<div class="post-card-tags">
+				{{- range . }}
+				{{ partial "tag-link.html" . }}
+				{{- end }}
+			</div>
+			{{- end }}
+		</div>
+
+		<span class="post-card-arrow" aria-hidden="true">→</span>
+	</div>
+</article>

@@ -1,0 +1,13 @@
+{{ define "main" }}
+<section class="not-found terminal">
+	<h1 class="sr-only">404 · 页面未找到</h1>
+	<div class="terminal-bar" aria-hidden="true">
+		<span></span><span></span><span></span>
+	</div>
+	<pre class="terminal-body"><span class="t-prompt">$</span> cd /not-found
+<span class="t-err">cd: no such file or directory: /not-found</span>
+<span class="t-prompt">$</span> <span class="t-cursor" aria-hidden="true">▌</span></pre>
+	<p class="terminal-hint">页面走丢了，或者已经被移动。</p>
+	<p class="terminal-actions"><a class="button" href="{{ "/" | relURL }}">← 回到首页</a></p>
+</section>
+{{ end }}

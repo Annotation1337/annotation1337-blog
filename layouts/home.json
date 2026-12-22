@@ -1,0 +1,11 @@
+{{- /*
+	Ctrl+K 搜索索引（输出到 /index.json）。
+	只收文章正文，字段刻意保持小：标题、链接、日期、摘要、标签、系列、正文前 500 字。
+*/ -}}
+{{- $posts := where site.RegularPages "Section" "posts" -}}
+[
+{{- range $i, $p := $posts }}
+{{- if $i }},{{ end }}
+{"title":{{ $p.Title | jsonify }},"url":{{ $p.RelPermalink | jsonify }},"date":{{ $p.Date.Format "2006.01.02" | jsonify }},"summary":{{ ($p.Params.summary | default ($p.Summary | plainify | truncate 110)) | jsonify }},"tags":{{ $p.Params.tags | default slice | jsonify }},"series":{{ $p.Params.series | default slice | jsonify }},"content":{{ $p.Plain | truncate 500 | jsonify }}}
+{{- end }}
+]

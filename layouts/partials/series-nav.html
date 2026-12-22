@@ -1,0 +1,43 @@
+{{- /*
+	系列导航：文章 front matter 写 series: ["系列名"] 即可出现。
+	显示系列名、当前进度（第 x / n 篇）和按时间排序的全部篇目。
+*/ -}}
+{{- $current := . -}}
+{{- with .GetTerms "series" }}
+{{- range first 1 . }}
+{{- $term := . }}
+{{- $pages := .Pages.ByDate }}
+{{- $total := len $pages }}
+{{- $index := 0 }}
+{{- range $i, $p := $pages }}
+	{{- if eq $p.Permalink $current.Permalink }}{{ $index = add $i 1 }}{{ end }}
+{{- end }}
+<nav class="series" aria-label="系列：{{ $term.LinkTitle }}">
+	<p class="series-head">
+		<span class="series-label">Series</span>
+		<a class="series-name" href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a>
+		{{- if gt $index 0 }}
+		<span class="series-progress">{{ $index }} / {{ $total }}</span>
+		{{- end }}
+	</p>
+	<ol class="series-list">
+		{{- range $i, $p := $pages }}
+		{{- $n := add $i 1 }}
+		<li>
+			{{- if eq $p.Permalink $current.Permalink }}
+			<span class="series-item is-current" aria-current="page">
+				<span class="series-num">{{ $n }}</span>
+				<span class="series-title">{{ $p.Title }}</span>
+			</span>
+			{{- else }}
+			<a class="series-item" href="{{ $p.RelPermalink }}">
+				<span class="series-num">{{ $n }}</span>
+				<span class="series-title">{{ $p.Title }}</span>
+			</a>
+			{{- end }}
+		</li>
+		{{- end }}
+	</ol>
+</nav>
+{{- end }}
+{{- end }}

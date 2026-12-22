@@ -18,7 +18,7 @@
 	var input = document.getElementById('palette-input');
 	var list = document.getElementById('palette-results');
 	var count = document.getElementById('palette-count');
-	var indexUrl = dialog.getAttribute('data-index') || '/index.json';
+	var indexUrl = dialog.getAttribute('data-index') || 'index.json';
 
 	var LIMIT = 8;
 	var index = null; // 加载完成后的文章数组

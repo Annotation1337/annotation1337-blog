@@ -34,6 +34,9 @@ jobs:
 
       - name: 配置 Pages
         uses: actions/configure-pages@v5
+        with:
+          # 自动启用 Pages 并设为 GitHub Actions 构建，无需在网页手动设置
+          enablement: true
 
       - name: 构建站点
         # baseURL 必须与 GitHub Pages 实际网址一致，否则 RSS / sitemap / canonical 会错

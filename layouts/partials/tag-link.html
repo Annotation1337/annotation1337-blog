@@ -1,5 +1,5 @@
 {{- $tag := . -}}
-{{- $href := printf "/tags/%s/" (urlize $tag) | relURL -}}
+{{- $href := printf "tags/%s/" (urlize $tag) | relURL -}}
 {{- with site.GetPage (printf "/tags/%s" $tag) -}}
 	{{- $href = .RelPermalink -}}
 {{- end -}}

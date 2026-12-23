@@ -1,17 +1,14 @@
-# 我的博客（Hugo + Caddy）
+# Annotation1337's Blog（Hugo + GitHub Pages）
 
-一个纯静态的个人博客：**Hugo 生成页面，Caddy 提供服务，Docker Compose 负责部署。**
+纯静态个人博客：**Hugo 生成页面，GitHub Actions 自动构建，GitHub Pages 托管。**
+不需要服务器、数据库和后台，页面不请求任何外部资源。
 
-- 运行时没有 PHP、没有数据库、没有登录后台，只有 Caddy 一个进程
+- 在线地址：<https://annotation1337.github.io/annotation1337-blog/>
+- 源码仓库：<https://github.com/Annotation1337/annotation1337-blog>
 - 近黑色界面，配色与字体（Inter + OpenMono）对齐 OpenCode Desktop；每篇文章是一张带边框的独立卡片
 - 原生 Canvas 背景粒子（少量暖色节点 + 连线 + 呼吸 + 鼠标视差），页面隐藏时暂停，尊重系统「减少动效」
-- 没有任何外部请求（字体自托管、无 CDN、无统计脚本）
-- 安全响应头、CSP、自动 HTTPS 都放在 Caddy 里
-- 文章是 `content/` 下的 Markdown 文件，天然适合用 Git 管理
+- 字体自托管、无 CDN、无统计脚本；CSP 通过 `<meta>` 下发
 - 内置：`Ctrl+K` 搜索、右侧目录、代码复制、标题锚点、系列连载导航、归档时间轴、阅读进度条、阅读时自动收起顶栏、终端风格 404、首页唯一的 RSS 按钮、View Transitions 页面过渡
-
-> 旧的 WordPress 版本完整保留在同级的 `../wordpress-demo` 目录，两者互不影响。
-> 部署前请先在旧目录执行 `docker compose down -v` 释放 8080 端口。
 
 ---
 
@@ -19,101 +16,84 @@
 
 ```text
 hugo-blog/
-├── .env                     # 本地配置（站点地址、端口）—— 不要提交
-├── .env.example             # 配置模板
-├── Dockerfile               # 两阶段构建：hugo 生成 → caddy 运行
-├── docker-compose.yml       # 只有一个 web 服务（Caddy）
-├── Caddyfile                # 静态托管、安全头、缓存策略、404、HTTPS
-├── hugo.toml                # 站点配置：标题、导航、分页、Markdown 选项
-├── archetypes/posts.md      # `hugo new posts/xxx.md` 使用的模板
+├── .github/workflows/deploy.yml   # GitHub Actions：构建 + 部署到 Pages
+├── hugo.toml                      # 站点配置：标题、导航、分页、Markdown 选项
+├── archetypes/posts.md            # `hugo new posts/xxx.md` 使用的模板
 ├── content/
-│   ├── about.md             # 关于页（只有一两句介绍）
-│   ├── archives.md          # 归档页（按年份分组）
-│   ├── posts/               # 文章（Markdown）
-│   ├── series/_index.md     # 系列页标题
-│   └── tags/_index.md       # 标签页标题
-├── layouts/                 # 模板（Hugo ≥ 0.146 的目录结构）
+│   ├── about.md                   # 关于页
+│   ├── archives.md                # 归档页（按年份分组）
+│   ├── posts/                     # 文章（Markdown）
+│   ├── series/_index.md           # 系列页标题
+│   └── tags/_index.md             # 标签页标题
+├── layouts/                       # 模板（Hugo ≥ 0.146 的目录结构）
 │   ├── baseof.html / home.html / page.html / section.html / taxonomy.html / term.html
-│   ├── home.json            # Ctrl+K 搜索索引（输出 /index.json）
-│   ├── page.archives.html   # 归档页模板
-│   ├── 404.html             # 终端风格 404
-│   └── partials/            # header / footer / post-card / series-nav / command-palette 等
+│   ├── home.json                  # Ctrl+K 搜索索引（输出 /index.json）
+│   ├── page.archives.html         # 归档页模板
+│   ├── 404.html                   # 终端风格 404
+│   └── partials/                  # header / footer / post-card / series-nav / command-palette 等
 ├── assets/
-│   ├── css/fonts.css        # @font-face（Inter、OpenMono）
-│   ├── css/main.css         # 全部样式（颜色、字号、圆角集中在 :root）
-│   ├── css/chroma.css       # 代码高亮配色
-│   ├── js/ambience.js       # 背景粒子
-│   ├── js/ui.js             # 代码复制、标题锚点、阅读进度、顶栏收起、目录高亮
-│   └── js/search.js         # Ctrl+K 命令面板
+│   ├── css/fonts.css              # @font-face（Inter、OpenMono）
+│   ├── css/main.css               # 全部样式（颜色、字号、圆角集中在 :root）
+│   ├── css/chroma.css             # 代码高亮配色
+│   ├── js/ambience.js             # 背景粒子
+│   ├── js/ui.js                   # 代码复制、标题锚点、阅读进度、顶栏收起、目录高亮、邮箱防抓
+│   └── js/search.js               # Ctrl+K 命令面板
 ├── static/
 │   ├── favicon.svg
-│   └── fonts/               # 自托管字体（Inter-latin、OpenMono）
+│   └── fonts/                     # 自托管字体（Inter-latin、OpenMono）
 └── scripts/
-    ├── deploy.sh            # 一键构建 + 启动
-    └── new-post.sh          # 新建一篇草稿
+    └── new-post.sh                # 新建一篇草稿
 ```
 
-构建时 `hugo --minify` 会把 CSS/JS 压缩并加内容哈希（指纹），最终运行镜像里只有 Caddy 和生成的 HTML。
+`public/`、`resources/_gen/`、`.hugo_build.lock` 都是构建产物，已在 `.gitignore` 里排除，不需要提交。
 
 ---
 
-## 前置要求
+## 部署方式（GitHub Pages 官方推荐流程）
 
-- Docker Engine 24+ 与 Docker Compose v2
-- 构建时需要能拉取 `alpine:3.22`、`caddy:2-alpine` 以及 Alpine 仓库里的 `hugo`（0.147.x）
-- 如果服务器访问 Docker Hub 不稳定，给 Docker 守护进程配镜像加速或代理（见文末「常见问题」）
+`.github/workflows/deploy.yml` 按 GitHub 官方的 Hugo 模板改写
+（<https://github.com/actions/starter-workflows/blob/main/pages/hugo.yml>），
+产物直接由 Actions 上传，不使用 `gh-pages` 分支：
+
+1. push 到 `master`（或在 Actions 页面手动触发 `workflow_dispatch`）
+2. 安装 Hugo `0.147.2`
+3. `actions/configure-pages` 读取当前仓库的 Pages 地址
+4. 执行 `hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"`
+5. `actions/upload-pages-artifact` 上传 `public/`
+6. `actions/deploy-pages` 发布
+
+`baseURL` 没有写死在 workflow 里：`configure-pages` 会自动识别项目站点子路径
+（`/annotation1337-blog/`）和以后绑定的自定义域名，`hugo.toml` 里的 `baseURL` 只用于本地构建。
+
+### 首次启用
+
+1. 仓库的默认分支是 `master`（如果改成了 `main`，记得同步改 `.github/workflows/deploy.yml` 里的 `branches`）。
+2. 打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 设为 **GitHub Actions**。
+   工作流里的 `configure-pages` 带了 `enablement: true`，通常会自动完成这一步；没有生效时手动切一下即可。
+3. 推送到 `master`，在 **Actions** 里等 `Deploy Hugo site to Pages` 跑完。
+4. 访问 <https://annotation1337.github.io/annotation1337-blog/>。
 
 ---
 
-## 快速开始
+## 本地预览与构建
 
-### 1. 配置
-
-```bash
-cp .env.example .env
-```
-
-编辑 `.env`，把 `SITE_URL` 改成服务器实际的访问地址：
-
-```ini
-SITE_URL=http://你的服务器IP:8080
-SITE_ADDRESS=:80
-HTTP_PORT=8080
-```
-
-| 变量 | 说明 |
-| --- | --- |
-| `SITE_URL` | 站点对外地址，用于 RSS、sitemap、canonical 等绝对链接；修改后需要重新构建 |
-| `SITE_ADDRESS` | Caddy 的监听地址；默认 `:80`，有域名后改成域名即可自动 HTTPS |
-| `HTTP_PORT` | 宿主机端口 → 容器 80，默认 8080 |
-| `TZ` | 容器时区 |
-
-### 2. 启动
+需要本机安装 Hugo ≥ 0.146（CI 使用 0.147.2，已实测通过）。
 
 ```bash
-docker compose up -d --build
+# 本地预览（包含草稿），改文件会自动刷新
+hugo server -D
+
+# 只生成静态文件到 public/
+hugo --gc --minify
 ```
 
-或者：
+`hugo.toml` 的 `baseURL` 带项目子路径，所以本地预览地址默认是
+`http://localhost:1313/annotation1337-blog/`（终端会打印实际地址）。
+想从根路径预览，可以临时覆盖：
 
 ```bash
-bash scripts/deploy.sh
+hugo server -D --baseURL http://localhost:1313/
 ```
-
-看到容器状态为 `healthy` 后访问 `SITE_URL` 即可。查看日志：
-
-```bash
-docker compose logs -f web
-```
-
-### 3. 验证
-
-```bash
-curl -I http://127.0.0.1:8080/
-docker compose ps
-```
-
-应该能看到 `HTTP/1.1 200 OK`、`Content-Security-Policy`、`X-Content-Type-Options` 等响应头。
 
 ---
 
@@ -139,21 +119,12 @@ series: ["读书记录"]   # 可选：同一个系列的文章会自动生成系
 ```
 
 - 文章里写 `##` / `###` 标题，宽屏下右侧会自动出现目录；鼠标移到标题上会显示 `#`，点击复制小节链接
-- 代码块悬停时右上角出现 `Copy` 按钮
+- 代码块悬停时右上角出现 `Copy` 按钮；触屏设备上常显
 - 顶栏只在文章页生效：向下滚动自动收起，向上滚动恢复
+- 提交并推送到 `master` 后，Actions 会自动重新构建并上线，不需要手动构建或提交 `public/`
+- 导航（首页 / 文章 / 归档 / 标签 / 关于）来自 `hugo.toml` 的 `[[menus.main]]`；站点标题、副标题、作者、起始年份在 `[params]` 里改
 
-重新构建并上线：
-
-```bash
-docker compose up -d --build
-```
-
-也可以在服务器上直接执行 `hugo new posts/xxx.md`（需要本机装有 Hugo ≥ 0.146）。
-
-> `scripts/*.sh` 需要 bash 环境：Linux 服务器直接运行；Windows 上用 Git Bash 或 WSL 运行。
-
-> 页面顶部的「文章 / 标签 / 关于 / RSS」导航来自 `hugo.toml` 的 `[[menus.main]]`，
-> 站点标题、副标题、作者、首页介绍都在 `[params]` 里改。
+> `scripts/*.sh` 需要 bash 环境：Linux / macOS 直接运行；Windows 上用 Git Bash 或 WSL 运行。
 
 ---
 
@@ -176,7 +147,7 @@ docker compose up -d --build
 --radius-lg: 8px;        /* 卡片圆角 */
 ```
 
-- 每篇文章是一张独立的带边框卡片（`1px solid var(--border)` + `--bg-elevated` 底色 + 8px 圆角），悬停时边框变亮，这就是文章之间的分隔方式
+- 每篇文章是一张独立的带边框卡片（`1px solid var(--border)` + `--bg-elevated` 底色 + 8px 圆角），悬停时边框变亮
 - 代码高亮配色在 `assets/css/chroma.css`，同样取自 OpenCode 暗色主题的 syntax token
 - 字体文件在 `static/fonts/`：`Inter-latin.woff2`（可变字重，拉丁字符子集）与 `OpenMono-*.woff2`；中文回退到系统字体（苹方 / 微软雅黑 / Noto Sans SC）。全部自托管，页面不请求任何外部资源
 - 背景粒子在 `assets/js/ambience.js`：白色微粒 + 约 8% 的暖色节点（`#fab283` 带柔光）+ 近邻连线，每颗点有 4–9 秒的缓慢呼吸，鼠标移动时有最大 12px 的视差。想调浓淡改文件顶部的 `DOT_MAX`、`LINE_MAX`、`LINK_DISTANCE`、`WARM_RATIO`、`PARALLAX` 即可
@@ -184,170 +155,71 @@ docker compose up -d --build
 - 页面切换使用 View Transitions（`@view-transition { navigation: auto; }`，160ms 淡入淡出，与 OpenCode 官网一致），不支持的浏览器自动忽略，减少动效时关闭
 - 注意：用 PowerShell 5 的 `Set-Content -Encoding UTF8` 改文件会写入 BOM，Hugo 压缩 CSS 时 BOM 会变成非法字符导致整页样式失效；请用 VS Code / 本项目的写入方式保存为 UTF-8 无 BOM
 
-改完重新构建（`docker compose up -d --build`）即可，Hugo 会自动给 CSS/JS 生成新指纹，浏览器不会拿到旧缓存。
+改完推送到 `master`，Hugo 会自动给 CSS/JS 生成新指纹，浏览器不会拿到旧缓存。
 
 ---
 
-## 换域名 + HTTPS
+## 换自定义域名 + HTTPS
 
-Caddy 会自动申请并续期 Let's Encrypt 证书，不需要自己写证书配置。
+GitHub Pages 自动提供 HTTPS 证书，不需要自己配置证书：
 
-1. **解析域名**：把 `blog.example.com` 的 A 记录指向服务器公网 IP；安全组/防火墙放行 `80` 和 `443`。
-   > 阿里云大陆地域的 80/443 需要域名完成 ICP 备案；未备案时只能继续用 IP + 非标准端口访问。
+1. 在 **Settings → Pages → Custom domain** 填入域名（例如 `blog.example.com`）并保存。
+2. 到域名服务商处添加 DNS 记录：
+   - 子域名（`blog.example.com`）：`CNAME` 指向 `annotation1337.github.io`
+   - 根域名（`example.com`）：添加 GitHub 文档列出的四条 `A` 记录（或 `ALIAS`/`ANAME`）
+3. 等 DNS 生效后，在同一个页面勾选 **Enforce HTTPS**。
+4. 不需要改 workflow：`configure-pages` 的 `base_url` 会自动变成自定义域名。
+   如果希望本地构建时 canonical / RSS 里的链接也正确，把 `hugo.toml` 的 `baseURL` 改成 `https://blog.example.com/` 即可。
 
-2. **修改 `.env`**：
-
-   ```ini
-   SITE_URL=https://blog.example.com
-   SITE_ADDRESS=blog.example.com
-   ```
-
-3. **修改 `docker-compose.yml` 的端口映射**，把 8080 那行换成：
-
-   ```yaml
-   ports:
-     - "80:80"
-     - "443:443"
-     - "443:443/udp"   # HTTP/3（可选）
-   ```
-
-4. **重新构建并启动**：
-
-   ```bash
-   docker compose up -d --build
-   docker compose logs -f web
-   ```
-
-   日志里出现 `certificate obtained successfully` 后，访问 `https://blog.example.com` 即可。
-   证书保存在 `caddy_data` 卷里，重建容器不会重复申请。
-
-5. 如果想让 Let's Encrypt 在证书快过期时发邮件提醒，可以在 `Caddyfile` 顶部全局块里加一行：
-
-   ```caddyfile
-   {
-       admin off
-       email you@example.com
-   }
-   ```
-
-HTTPS 生效后，`Caddyfile` 里的 `@https` 规则会自动加上 `Strict-Transport-Security` 响应头。
+参考：<https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site>
 
 ---
 
-## 备份与恢复
+## 安全与 GitHub Pages 的限制
 
-需要备份的只有源码：`content/`、`assets/`、`layouts/`、`hugo.toml`、`Caddyfile`、`Dockerfile`、`docker-compose.yml`。
-放进 Git 仓库并推送到另一台机器，就是最稳妥的备份；证书丢失后 Caddy 会自动重新申请。
+GitHub Pages 是纯静态托管，**不能自定义 HTTP 响应头**，所以和之前用服务器时相比：
 
-手工打包一份完整备份：
-
-```bash
-tar -czf "hugo-blog-$(date +%F).tar.gz" \
-  --exclude=.env --exclude=public --exclude=resources \
-  content assets layouts static hugo.toml Caddyfile Dockerfile docker-compose.yml
-```
-
-恢复：把文件放回目录 → `cp .env.example .env` 并填好 → `docker compose up -d --build`。
-
----
-
-## 安全与性能
-
-已经做好的：
-
-- **无后台、无数据库**：没有登录入口、没有 SQL、没有可爆破的管理面
-- **CSP**：`default-src 'self'`，禁止内联脚本、内联样式、外部脚本和 iframe
-- **响应头**：`X-Content-Type-Options`、`X-Frame-Options: DENY`、`Referrer-Policy`、
-  `Permissions-Policy`、`Cross-Origin-Opener-Policy`，HTTPS 下自动加 HSTS，并去掉 `Server: Caddy`
-- **缓存**：带指纹的 CSS/JS 缓存一年且 `immutable`；HTML/RSS 每次协商
-- **压缩**：Caddy 启用 zstd / gzip
-- **404**：返回自定义页面并保留 404 状态码
-- **最小镜像**：运行阶段只有 Caddy 与静态文件，没有 Hugo 和源码
-- **无外部依赖**：页面不请求任何第三方资源
-
-建议自己再做的：
-
-- 防火墙只放行 `80/443`（或 `8080`）和 SSH，SSH 用密钥登录
-- 定期把 Git 仓库推送到另一台机器
-- 保持镜像更新：`docker compose pull && docker compose up -d --build`
-
-资源占用参考：空闲时 Caddy 约 15–30 MB 内存，一个页面约 10–20 KB（压缩后更小）。
-1 核 1G 的轻量服务器绰绰有余。
-
----
-
-## 从旧 WordPress 版本迁移
-
-旧的 `wordpress-demo/` 目录保持不动，可以直接留作参考或删除。在服务器上切换到新项目：
-
-```bash
-# 1. 停掉旧栈（会删除旧数据库卷；旧数据已确认可清空）
-cd /path/to/wordpress-demo
-docker compose down -v
-docker rm -f wp-demo-phpmyadmin 2>/dev/null || true
-
-# 2. 启动新站
-cd /path/to/hugo-blog
-cp .env.example .env   # 填好 SITE_URL
-docker compose up -d --build
-```
-
-旧的无用镜像可以清理（可选）：
-
-```bash
-docker image prune -a
-```
-
-示例文章（「你好，世界」「这个博客是怎么搭起来的」）和「关于」页都是占位内容，直接在 `content/` 里改或删即可。
+- **CSP / Referrer-Policy**：写在 `layouts/partials/head.html` 的 `<meta>` 里。
+  `frame-ancestors` 不支持通过 `<meta>` 下发，所以策略里没有这一项；其余与原来的 Caddy 策略一致
+  （`default-src 'self'`，禁止内联脚本、内联样式、外部脚本和 iframe）。
+- **HTTPS / HSTS**：由 GitHub Pages 负责；绑定自定义域名后记得勾选 Enforce HTTPS。
+- **缓存**：GitHub Pages 统一设置缓存时间（约 10 分钟），无法自定义 `Cache-Control`。
+  CSS/JS 带内容指纹，每次构建后 URL 都会变，所以用户不会拿到旧的样式。
+- **404**：`layouts/404.html` 会输出到站点根目录的 `404.html`，GitHub Pages 自动用它响应未知路径，并保留 404 状态码。
+- **无后台、无数据库、无外部请求**：没有登录入口、没有 SQL、没有第三方资源。
 
 ---
 
 ## 常见问题
 
-**`docker compose up` 卡在拉取镜像 / EOF**
-给 Docker 守护进程配置镜像加速或代理，或重试。示例（代理）：
+**Actions 跑完但网站 404 / 还是旧页面**
+检查 **Settings → Pages → Build and deployment → Source** 是否为 **GitHub Actions**；再看 Actions 里 `build` 和 `deploy` 两步是否都成功。默认分支不是 `master` 的话要同步改 workflow 的 `branches`。
 
-```bash
-sudo mkdir -p /etc/systemd/system/docker.service.d
-sudo tee /etc/systemd/system/docker.service.d/http-proxy.conf <<'EOF'
-[Service]
-Environment="HTTP_PROXY=http://127.0.0.1:7890"
-Environment="HTTPS_PROXY=http://127.0.0.1:7890"
-Environment="NO_PROXY=localhost,127.0.0.1"
-EOF
-sudo systemctl daemon-reload && sudo systemctl restart docker
-```
+**部署到子路径后链接 404**
+项目站点的根是 `/annotation1337-blog/`，模板里不要写死 `href="/xxx"`；用 `.RelPermalink` 或 `relURL`。返回首页用 `{{ site.Home.RelPermalink }}`（`"/" | relURL` 在子路径下会得到 `/`，不要用）。
 
-**端口被占用**
-改 `.env` 的 `HTTP_PORT`，例如 `HTTP_PORT=8090`，然后 `docker compose up -d`。
-
-**除首页外都 404**
-检查 `Caddyfile` 里的 `root * /srv` 是否被改坏，以及 `docker compose logs web` 里是否有配置错误。
-`caddy validate` 可在容器里执行：
-
-```bash
-docker compose exec web caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-```
-
-**改了 Caddyfile 没生效**
-`Caddyfile` 是只读挂载进容器的，改完执行 `docker compose restart web` 即可，不需要重建镜像。
-
-**页面还是旧样式**
-HTML 每次协商不会长期缓存；CSS/JS 带内容指纹，构建后 URL 会变。若仍看到旧内容，强制刷新一次即可。
-
-**构建报 Hugo 版本 / 模板错误**
-本项目使用 Hugo 0.146+ 的新模板目录规则（`layouts/home.html`、`page.html`、`section.html` 等）。
-Alpine 3.22 提供的是 Hugo 0.147.2，已实测可以正常构建；如果自己换基础镜像，请保证 Hugo ≥ 0.146。
+**页面样式失效 / 整页像没加载 CSS**
+大概率是文件被保存成了 UTF-8 with BOM。Hugo 压缩 CSS 时 BOM 会变成非法字符，导致整页样式失效。用 VS Code 右下角编码切到 **UTF-8**（不是 UTF-8 with BOM）重新保存。
 
 **中文标签的 URL 看起来是 `%E5%BB%BA%E7%AB%99`**
-这是 URL 编码，正常现象；Caddy 会自动解码并返回对应页面。
+这是 URL 编码，正常现象；GitHub Pages 会正常返回对应页面。
+
+**改了 workflow 但没有触发部署**
+workflow 只在推送到 `master` 时自动触发，也可以到 Actions 页面手动点 `Run workflow`。
+
+**构建报 Hugo 版本 / 模板错误**
+本项目使用 Hugo 0.146+ 的新模板目录规则（`layouts/home.html`、`page.html`、`section.html` 等），CI 固定使用 0.147.2；本地请安装 ≥ 0.146。
+
+**页面还是旧样式**
+CSS/JS 带内容指纹，构建后 URL 会变；GitHub Pages 的 HTML 缓存最多约 10 分钟。若仍看到旧内容，强制刷新一次即可。
 
 ---
 
 ## 技术说明
 
-- **Hugo 配置**：`hugo.toml`，`baseURL` 在构建时由 `SITE_URL` 通过 `--baseURL` 覆盖
-- **模板**：`layouts/baseof.html` + `home.html` / `section.html` / `page.html` / `taxonomy.html` / `term.html` / `404.html` / `rss.xml` / `robots.txt`
-- **构建**：`hugo --minify --gc`，CSS 由 Hugo Pipes 合并 `main.css` + `chroma.css` 后压缩、加指纹
+- **Hugo 配置**：`hugo.toml`，`baseURL` 指向 GitHub Pages 项目站点；CI 构建时由 `configure-pages` 的输出通过 `--baseURL` 覆盖
+- **模板**：`layouts/baseof.html` + `home.html` / `section.html` / `page.html` / `taxonomy.html` / `term.html` / `404.html` / `rss.xml` / `robots.txt` / `home.json` / `page.archives.html`
+- **构建**：`hugo --gc --minify`，CSS 由 Hugo Pipes 合并 `fonts.css` + `main.css` + `chroma.css` 后压缩、加指纹；JS 合并 `ambience.js` + `ui.js` + `search.js` 后压缩、加指纹
+- **搜索**：`layouts/home.json` 在构建时输出 `/index.json`，`search.js` 首次打开面板时才请求同源索引
 - **页面隐藏时**：`ambience.js` 监听 `visibilitychange` 暂停 `requestAnimationFrame`
 - **减少动效**：`prefers-reduced-motion: reduce` 时脚本移除画布，CSS 同时禁用过渡动画

@@ -2,81 +2,68 @@
 title: "这个博客是怎么搭起来的"
 date: 2026-12-22T10:00:00+08:00
 slug: "how-this-blog-is-built"
-summary: "Hugo + Caddy + Docker Compose：一个几乎不需要维护的静态博客，从目录结构到部署命令。"
-tags: ["Hugo", "Docker", "建站"]
+summary: "Hugo 生成静态页面，GitHub Actions 自动构建，GitHub Pages 免费托管：一个不用自己维护服务器的博客方案。"
+tags: ["Hugo", "GitHub Pages", "建站"]
 series: ["建站笔记"]
 ---
 
-这个站点由三个部分组成：**Hugo 负责生成页面，Caddy 负责提供服务，Docker Compose 负责把它们装在一起。**
+这个站点由三个部分组成：**Hugo 负责把 Markdown 生成页面，GitHub Actions 负责构建，GitHub Pages 负责托管。**
 
-整套东西很轻：构建时不需要 Node.js，运行时不需要 PHP 和数据库，服务器上只有一个 Caddy 进程。
+不需要买服务器，不需要配置 Nginx 或证书，也没有数据库和后台。把源码推到 GitHub，剩下的交给 Actions。
 
 ## 目录结构
 
 ```text
 hugo-blog/
-├── hugo.toml            # 站点配置
-├── content/             # Markdown 文章
+├── .github/workflows/deploy.yml   # 推送后自动构建并部署
+├── hugo.toml                      # 站点配置
+├── content/                       # Markdown 文章
 │   ├── about.md
 │   └── posts/
-├── layouts/             # 模板
-├── assets/              # 会被 Hugo 压缩、加指纹的 CSS / JS
-├── static/              # 原样拷贝的文件（favicon 等）
-├── Caddyfile            # Caddy 配置
-├── Dockerfile           # 两阶段：hugo 构建 → caddy 运行
-└── docker-compose.yml
+├── layouts/                       # 模板
+├── assets/                        # 会被 Hugo 压缩、加指纹的 CSS / JS
+├── static/                        # 原样拷贝的文件（favicon、字体）
+└── scripts/                       # 本地小工具
 ```
 
-## 构建过程
+## 部署流程
 
-Dockerfile 分成两个阶段：
+工作流用的是 GitHub 官方 Hugo 模板的结构：
 
-1. **构建阶段**：基于 Alpine，安装 Hugo，执行 `hugo --minify`，把 Markdown 变成 `public/`。
-2. **运行阶段**：基于 `caddy:2-alpine`，只把生成好的静态文件和 Caddyfile 拷进去。
+1. 安装指定版本的 Hugo（0.147.2）
+2. `actions/configure-pages` 读取 Pages 地址（项目站点会自动带上仓库子路径）
+3. 执行 `hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"`
+4. `actions/upload-pages-artifact` 上传 `public/`
+5. `actions/deploy-pages` 发布
 
-最终镜像里没有 Hugo、没有源码，也没有构建缓存，只有 Caddy 和一堆 HTML。
+工作流里最关键的几行：
 
-```dockerfile
-FROM alpine:3.22 AS build
-RUN apk add --no-cache hugo
-COPY . /src
-WORKDIR /src
-RUN hugo --minify --gc --baseURL "$SITE_URL" --destination /out
+```yaml
+- name: Setup Pages
+  id: pages
+  uses: actions/configure-pages@v5
 
-FROM caddy:2-alpine
-COPY Caddyfile /etc/caddy/Caddyfile
-COPY --from=build /out /srv
+- name: Build with Hugo
+  run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+- name: Upload artifact
+  uses: actions/upload-pages-artifact@v3
+  with:
+    path: ./public
 ```
 
-## 为什么用 Caddy
+`baseURL` 不写死，以后换成自定义域名也不用改代码。
 
-Caddy 的配置短到可以一眼看完：
+## 为什么是 GitHub Pages
 
-```caddyfile
-{$SITE_ADDRESS::80} {
-	encode zstd gzip
-	root * /srv
-	file_server
-}
-```
-
-它默认就会申请和续期 HTTPS 证书。现在先用 IP + 端口访问，等有了域名，只要把
-`SITE_ADDRESS` 改成域名、把 80/443 端口映射出来，证书的事就不用再管了。
-
-安全响应头也放在 Caddy 里，比如：
-
-```caddyfile
-header {
-	X-Content-Type-Options nosniff
-	X-Frame-Options DENY
-	Referrer-Policy strict-origin-when-cross-origin
-	Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'"
-}
-```
+- 纯静态：生成的只有 HTML、CSS、JS 和字体
+- 免费 HTTPS，自动续期证书
+- 推送即发布，不需要登录服务器
+- 仓库本身就是备份
 
 ## 写一篇新文章
 
-在 `content/posts/` 下新建一个 Markdown 文件：
+在 `content/posts/` 下新建 Markdown 文件：
 
 ```markdown
 ---
@@ -89,23 +76,14 @@ tags: ["随想"]
 正文从这里开始。
 ```
 
-然后重新构建：
+提交并推送到 `master`，GitHub Actions 会自动重新构建并上线。
 
-```bash
-docker compose up -d --build
-```
+## 安全与限制
 
-## 备份
-
-静态站点没有数据库，需要备份的只有两样东西：
-
-- `content/` 里的 Markdown
-- `static/` 里的图片等原始文件
-
-把它们放进 Git 仓库，推到另一台机器，就已经是备份了。Caddy 的证书会自动重新申请，
-不需要单独保存。
+GitHub Pages 不能自定义 HTTP 响应头，所以 CSP 和 Referrer-Policy 写在 `<head>` 的 `<meta>` 标签里；
+HTTPS、缓存等由 GitHub Pages 统一处理。对一个个人博客来说，这些已经够用。
 
 ## 一点取舍
 
 这个方案不适合所有人。如果你需要网页后台、多作者、评论、会员，WordPress 仍然是更合适的选择。
-但如果只是想安静地写点东西，静态站点带来的简单和稳定，很难被替代。
+但如果只是想安静地写点东西，静态站点加 GitHub Pages 的简单和稳定，很难被替代。

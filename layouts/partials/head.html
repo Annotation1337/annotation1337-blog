@@ -26,6 +26,10 @@
 <meta name="author" content="{{ site.Params.author }}">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#101010">
+{{- /* GitHub Pages 不能自定义响应头，CSP 与 Referrer-Policy 只能放在 meta 里。
+       frame-ancestors 不支持通过 meta 下发，所以这里不写。 */}}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="{{ .Permalink }}">
 
 {{- with .OutputFormats.Get "rss" }}

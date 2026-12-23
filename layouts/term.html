@@ -13,7 +13,7 @@
 </section>
 
 <p class="back-link">
-	<a href="{{ if $isSeries }}{{ "/series/" | relURL }}{{ else }}{{ "/tags/" | relURL }}{{ end }}">
+	<a href="{{ if $isSeries }}{{ "series/" | relURL }}{{ else }}{{ "tags/" | relURL }}{{ end }}">
 		← {{ if $isSeries }}所有系列{{ else }}所有标签{{ end }}
 	</a>
 </p>

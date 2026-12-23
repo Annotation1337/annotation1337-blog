@@ -1,13 +1,20 @@
 # ─────────────────────────────────────────────────────────────
 #  Hugo 站点配置（Hugo ≥ 0.146）
-#  站点地址在构建时用 --baseURL 覆盖（Dockerfile 里来自 .env 的 SITE_URL）
+#
+#  托管：GitHub Pages 项目站点
+#  https://annotation1337.github.io/annotation1337-blog/
+#
+#  这个 baseURL 用于本地构建 / hugo server；部署时工作流会通过
+#  actions/configure-pages 的输出覆盖它（以后换自定义域名也不用改这里）。
 # ─────────────────────────────────────────────────────────────
 
-baseURL = "http://localhost:8080/"
+baseURL = "https://annotation1337.github.io/annotation1337-blog/"
 title = "Annotation1337's Blog"
 languageCode = "zh-cn"
 defaultContentLanguage = "zh-cn"
 hasCJKLanguage = true
+# 构建机（GitHub Actions）默认是 UTC，固定时区保证文章日期和页脚日期一致
+timeZone = "Asia/Shanghai"
 enableRobotsTXT = true
 enableGitInfo = false
 

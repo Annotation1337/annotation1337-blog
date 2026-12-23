@@ -31,6 +31,7 @@ date: ${now}
 slug: "${slug}"
 summary: ""
 tags: []
+series: []
 draft: true
 ---
 

@@ -1,10 +1,14 @@
-# Push 到 master 后自动构建并部署到 GitHub Pages
-name: Deploy
+# 按 GitHub 官方 Hugo 模板改写的 Pages 部署流程
+# https://github.com/actions/starter-workflows/blob/main/pages/hugo.yml
+#
+# 推送到 master 后：安装 Hugo → 构建 public/ → 上传产物 → 发布到 GitHub Pages。
+# baseURL 由 actions/configure-pages 自动识别（项目子路径 / 自定义域名都适用）。
+name: Deploy Hugo site to Pages
 
 on:
   push:
     branches: [master]
-  workflow_dispatch: # 允许在 Actions 页面手动触发
+  workflow_dispatch:
 
 # GitHub Pages 部署所需的最小权限
 permissions:
@@ -12,48 +16,62 @@ permissions:
   pages: write
   id-token: write
 
-# 同一时间只跑一个部署任务；新 push 会排队而不是互相打断
+# 同一时间只跑一个部署；不取消正在进行的发布，避免线上出现半成品
 concurrency:
   group: pages
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.147.2
     steps:
-      - name: 检出源码
+      - name: Install Hugo CLI
+        run: |
+          wget -O ${{ runner.temp }}/hugo.deb https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb \
+            && sudo dpkg -i ${{ runner.temp }}/hugo.deb
+
+      - name: Checkout
         uses: actions/checkout@v4
         with:
+          submodules: recursive
           fetch-depth: 0
 
-      - name: 安装 Hugo
-        uses: peaceiris/actions-hugo@v3
-        with:
-          hugo-version: "0.147.2"
-          extended: true
-
-      - name: 配置 Pages
+      - name: Setup Pages
+        id: pages
         uses: actions/configure-pages@v5
         with:
-          # 自动启用 Pages 并设为 GitHub Actions 构建，无需在网页手动设置
+          # 如果仓库还没开启 Pages，自动切到 GitHub Actions 部署模式
           enablement: true
 
-      - name: 构建站点
-        # baseURL 必须与 GitHub Pages 实际网址一致，否则 RSS / sitemap / canonical 会错
-        run: hugo --minify --gc --baseURL "https://annotation1337.github.io/annotation1337-blog/"
+      - name: Build with Hugo
+        env:
+          HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
+          HUGO_ENVIRONMENT: production
+          TZ: Asia/Shanghai
+        run: |
+          hugo \
+            --gc \
+            --minify \
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
 
-      - name: 上传构建产物
+      - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: ./public
 
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
     steps:
-      - name: 部署到 GitHub Pages
+      - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

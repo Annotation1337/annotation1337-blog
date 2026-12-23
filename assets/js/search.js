@@ -1,7 +1,7 @@
 /**
  * Ctrl+K 命令面板
  *
- *   - 首次打开时才请求搜索索引（构建时由 layouts/home.json 生成，默认 /index.json）
+ *   - 首次打开时才请求搜索索引（构建时由 layouts/home.json 生成，路径由模板通过 data-index 传入）
  *   - 关键词按空格拆开，要求全部命中（AND）
  *   - 加权排序：标题 10 分 > 标签 5 分 > 摘要 3 分 > 正文 1 分
  *   - 结果全部用 DOM API 构建，不拼接 HTML
@@ -18,7 +18,10 @@
 	var input = document.getElementById('palette-input');
 	var list = document.getElementById('palette-results');
 	var count = document.getElementById('palette-count');
-	var indexUrl = dialog.getAttribute('data-index') || 'index.json';
+	var indexUrl = dialog.getAttribute('data-index');
+	if (!indexUrl) {
+		return;
+	}
 
 	var LIMIT = 8;
 	var index = null; // 加载完成后的文章数组

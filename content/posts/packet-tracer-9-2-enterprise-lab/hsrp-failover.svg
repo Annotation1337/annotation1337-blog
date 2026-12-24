@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title>HSRP 切换前后转发路径与 TTL 对比</title>
+  <desc>稳态路径四跳 TTL 124，故障注入后切换至 CORE2 三跳 TTL 125</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8c8c8c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="300" fill="#101010"/>
+
+  <text x="40" y="48" font-size="14" font-weight="500" fill="#ededed">稳态基线（CORE1 上行正常）</text>
+
+  <rect x="40" y="62" width="85" height="46" rx="8" fill="#181818" stroke="#2e2e2e"/>
+  <text x="83" y="85" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#ededed">PC-OFFICE</text>
+  <line x1="125" y1="85" x2="140" y2="85" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="143" y="62" width="85" height="46" rx="8" fill="#251b14" stroke="#8f6547"/>
+  <text x="186" y="85" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#fab283">CORE1</text>
+  <line x1="228" y1="85" x2="243" y2="85" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="246" y="62" width="85" height="46" rx="8" fill="#251b14" stroke="#8f6547"/>
+  <text x="289" y="85" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#fab283">R-EDGE1</text>
+  <line x1="331" y1="85" x2="346" y2="85" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="349" y="62" width="85" height="46" rx="8" fill="#251b14" stroke="#8f6547"/>
+  <text x="392" y="85" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#fab283">ISP-A</text>
+  <line x1="434" y1="85" x2="449" y2="85" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="452" y="62" width="85" height="46" rx="8" fill="#251b14" stroke="#8f6547"/>
+  <text x="495" y="85" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#fab283">ISP-B</text>
+  <line x1="537" y1="85" x2="552" y2="85" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="555" y="62" width="85" height="46" rx="8" fill="#181818" stroke="#2e2e2e"/>
+  <text x="598" y="85" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#ededed">PC-EXTERNAL</text>
+
+  <text x="40" y="128" font-size="12" fill="#b0b0b0">去程 4 个三层跳（CORE1 · R-EDGE1 · ISP-A · ISP-B），外网 ping TTL = 128 − 4 = 124</text>
+
+  <line x1="40" y1="152" x2="640" y2="152" stroke="#282828" stroke-width="1"/>
+
+  <text x="40" y="178" font-size="14" font-weight="500" fill="#ededed">故障注入：shutdown SW-CORE1 Gi1/0/5（HSRP 110 → 100 &lt; 105）</text>
+
+  <rect x="40" y="192" width="104" height="46" rx="8" fill="#181818" stroke="#2e2e2e"/>
+  <text x="92" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#ededed">PC-OFFICE</text>
+  <line x1="144" y1="215" x2="161" y2="215" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="164" y="192" width="104" height="46" rx="8" fill="#141f1d" stroke="#356b5f"/>
+  <text x="216" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#6fe0c7">CORE2 (pri 100)</text>
+  <line x1="268" y1="215" x2="285" y2="215" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="288" y="192" width="104" height="46" rx="8" fill="#141f1d" stroke="#356b5f"/>
+  <text x="340" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#6fe0c7">R-EDGE2</text>
+  <line x1="392" y1="215" x2="409" y2="215" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="412" y="192" width="104" height="46" rx="8" fill="#141f1d" stroke="#356b5f"/>
+  <text x="464" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#6fe0c7">ISP-B</text>
+  <line x1="516" y1="215" x2="533" y2="215" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="536" y="192" width="104" height="46" rx="8" fill="#181818" stroke="#2e2e2e"/>
+  <text x="588" y="215" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#ededed">PC-EXTERNAL</text>
+
+  <text x="40" y="258" font-size="12" fill="#b0b0b0">切换后 3 个三层跳（CORE2 · R-EDGE2 · ISP-B），外网 ping TTL = 128 − 3 = 125，PAT 在 R-EDGE2 生效</text>
+  <text x="40" y="282" font-size="11" fill="#8c8c8c">注：稳态 ping 192.168.40.10 的 TTL=125 走的是 CORE1 → R-EDGE1 → R-BR 分支路径，与这里无关。</text>
+</svg>

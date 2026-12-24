@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470" font-family="Inter, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <title>Packet Tracer 企业实验全网拓扑</title>
+  <desc>双 ISP、双出口路由器、双核心 HSRP、接入层与 GRE 分支的连接关系</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8c8c8c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrow-gre" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#4fd1b5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="680" height="470" fill="#101010"/>
+
+  <line x1="382" y1="66" x2="424" y2="66" stroke="#6e6e6e" stroke-width="1.5"/>
+  <text x="403" y="54" text-anchor="middle" font-size="11" fill="#9a9a9a">公网</text>
+
+  <g>
+    <rect x="196" y="40" width="186" height="52" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="289" y="61" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">ISP-A</text>
+    <text x="289" y="79" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">AS 65010 · 200.1.12.x</text>
+  </g>
+  <g>
+    <rect x="424" y="40" width="186" height="52" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="517" y="61" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">ISP-B</text>
+    <text x="517" y="79" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">AS 65020 · 接 PC-EXTERNAL</text>
+  </g>
+
+  <line x1="270" y1="92" x2="270" y2="139" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="278" y="119" font-size="11" fill="#9a9a9a">eBGP</text>
+  <line x1="517" y1="92" x2="517" y2="139" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="525" y="119" font-size="11" fill="#9a9a9a">eBGP</text>
+
+  <g>
+    <rect x="40" y="142" width="124" height="56" rx="8" fill="#141f1d" stroke="#356b5f"/>
+    <text x="102" y="163" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#6fe0c7">R-BR</text>
+    <text x="102" y="181" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#93bfb5">10.255.255.2</text>
+  </g>
+
+  <g>
+    <rect x="196" y="142" width="186" height="56" rx="8" fill="#251b14" stroke="#8f6547"/>
+    <text x="289" y="163" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#fab283">R-EDGE1</text>
+    <text x="289" y="181" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#c4a48f">10.0.0.2 · PAT + GRE</text>
+  </g>
+
+  <g>
+    <rect x="424" y="142" width="186" height="56" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="517" y="163" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">R-EDGE2</text>
+    <text x="517" y="181" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">10.0.0.6 · PAT</text>
+  </g>
+
+  <line x1="164" y1="170" x2="193" y2="170" stroke="#4fd1b5" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-gre)"/>
+  <text x="180" y="158" text-anchor="middle" font-size="11" fill="#6fe0c7">GRE</text>
+
+  <line x1="270" y1="198" x2="270" y2="245" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="278" y="226" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">10.0.0.0/30</text>
+  <line x1="517" y1="198" x2="517" y2="245" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="525" y="226" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">10.0.0.4/30</text>
+
+  <g>
+    <rect x="196" y="248" width="186" height="64" rx="8" fill="#251b14" stroke="#8f6547"/>
+    <text x="289" y="271" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#fab283">SW-CORE1</text>
+    <text x="289" y="291" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#c4a48f">VLAN 10/30 Active</text>
+  </g>
+
+  <g>
+    <rect x="424" y="248" width="186" height="64" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="517" y="271" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">SW-CORE2</text>
+    <text x="517" y="291" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">VLAN 20 Active · 10/30 备</text>
+  </g>
+
+  <line x1="382" y1="276" x2="424" y2="276" stroke="#9a9a9a" stroke-width="1"/>
+  <line x1="382" y1="284" x2="424" y2="284" stroke="#9a9a9a" stroke-width="1"/>
+  <text x="403" y="265" text-anchor="middle" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">Po1</text>
+
+  <line x1="102" y1="198" x2="102" y2="251" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="40" y="254" width="124" height="52" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="102" y="280" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">SW-BR</text>
+  </g>
+  <line x1="102" y1="306" x2="102" y2="363" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="110" y="339" font-size="11" fill="#9a9a9a">VLAN 40</text>
+  <g>
+    <rect x="40" y="366" width="124" height="56" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="102" y="387" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">PC-BR</text>
+    <text x="102" y="405" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">192.168.40.10</text>
+  </g>
+
+  <line x1="289" y1="312" x2="289" y2="363" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="517" y1="312" x2="517" y2="363" stroke="#8c8c8c" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="196" y="366" width="414" height="56" rx="8" fill="#181818" stroke="#2e2e2e"/>
+    <text x="403" y="387" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="500" fill="#ededed">SW-ACC1 · SW-ACC2 接入层</text>
+    <text x="403" y="406" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Consolas, 'Liberation Mono', monospace" fill="#9a9a9a">PC-OFFICE (VLAN 10) · PC-FINANCE (VLAN 20) · SRV-WEB (VLAN 30)</text>
+  </g>
+
+  <line x1="196" y1="448" x2="222" y2="448" stroke="#4fd1b5" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="230" y="448" dominant-baseline="central" font-size="12" fill="#9a9a9a">GRE Tunnel0 逻辑隧道（OSPF Area 1，流量绕过 NAT）</text>
+</svg>
